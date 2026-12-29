@@ -32,7 +32,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "8.7"
+          gradle-version: current
           cache-cleanup: on-success
 
       - name: Run Unit Tests & Build Debug & Release APKs
