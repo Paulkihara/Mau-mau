@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +29,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +67,7 @@ fun MauMauScreen(
     viewModel: MauMauViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    var showRulesDialog by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -83,6 +89,7 @@ fun MauMauScreen(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 TopHeaderBar(
                     state = state,
+                    onShowRules = { showRulesDialog = true },
                     onNewGame = { viewModel.startNewGame() }
                 )
 
@@ -177,11 +184,20 @@ fun MauMauScreen(
                 onNewGame = { viewModel.startNewGame() }
             )
         }
+
+        // Modal 4: Official Rules Reference
+        if (showRulesDialog) {
+            RulesDialog(onDismiss = { showRulesDialog = false })
+        }
     }
 }
 
 @Composable
-private fun TopHeaderBar(state: MauMauUiState, onNewGame: () -> Unit) {
+private fun TopHeaderBar(
+    state: MauMauUiState,
+    onShowRules: () -> Unit,
+    onNewGame: () -> Unit
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -200,13 +216,24 @@ private fun TopHeaderBar(state: MauMauUiState, onNewGame: () -> Unit) {
             )
         }
 
-        OutlinedButton(
-            onClick = onNewGame,
-            border = BorderStroke(1.dp, SavannahGold.copy(alpha = 0.75f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = SavannahGold),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("NEW GAME", style = MaterialTheme.typography.labelLarge)
+            TextButton(
+                onClick = onShowRules,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+            ) {
+                Text("RULES", color = MutedCream, style = MaterialTheme.typography.labelLarge)
+            }
+            OutlinedButton(
+                onClick = onNewGame,
+                border = BorderStroke(1.dp, SavannahGold.copy(alpha = 0.75f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = SavannahGold),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+            ) {
+                Text("NEW", style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
 }
@@ -631,14 +658,12 @@ private fun HandoverPrivacyOverlay(
                     color = SavannahGold,
                     textAlign = TextAlign.Center
                 )
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy((-14).dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp)
-                ) {
-                    items(nextCardCount) {
-                        CardBackItem(width = 48.dp, height = 68.dp)
-                    }
-                }
+                Text(
+                    text = "$nextPlayerName holds $nextCardCount card${if (nextCardCount == 1) "" else "s"}",
+                    color = SavannahGoldHighlight,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
+                )
                 Text(
                     text = "Tap below when $nextPlayerName is ready to view cards.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -841,6 +866,68 @@ private fun GameOverDialog(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("PLAY AGAIN", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RulesDialog(onDismiss: () -> Unit) {
+    val rules = listOf(
+        "Deck & Deal" to "Standard 52-card deck. Each player starts with 4 cards and 1 card face up.",
+        "Matching" to "Play a card matching the active suit or rank of the top discard card.",
+        "Multi-Card Drop" to "All cards of the same rank in your hand must drop together. Choose which lands on top.",
+        "Wild Ace (A)" to "Play anytime to clear active draw penalties and choose the next active suit.",
+        "Penalties (2 & 3)" to "Each 2 adds +2 and each 3 adds +3. Counter with a 2, 3, or Ace, or draw the penalty.",
+        "Skip (J & K)" to "Jack and King skip the opponent's next turn so you play again.",
+        "Question / Answer (8 & Q)" to "Chain 8s/Qs of matching suit or rank, then finish with a matching-suit answer card."
+    )
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = DeepSavannahSurface,
+            border = BorderStroke(2.dp, SavannahGold)
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(20.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "Kenyan Mau Mau Rules",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = SavannahGold
+                )
+                rules.forEach { (title, body) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = title,
+                            color = SavannahGoldHighlight,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                        Text(
+                            text = body,
+                            color = MutedCream,
+                            fontSize = 12.sp,
+                            lineHeight = 17.sp
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SavannahGold,
+                        contentColor = Color(0xFF1A1400)
+                    ),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("CLOSE", style = MaterialTheme.typography.labelLarge)
                 }
             }
         }

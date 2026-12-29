@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Ivory card tilted behind -->
+    <path
+        android:fillColor="#E9E1CA"
+        android:pathData="M34,26 L68,21 C70.5,20.6 72.8,22.3 73.2,24.8 L79,66.8 C79.4,69.3 77.7,71.6 75.2,72 L41.2,77 C38.7,77.4 36.4,75.7 36,73.2 L30.2,31.2 C29.8,28.7 31.5,26.4 34,26 Z" />
+    <!-- Primary Ivory card with gold border -->
+    <path
+        android:fillColor="#FAF7EE"
+        android:strokeColor="#D8A524"
+        android:strokeWidth="2.5"
+        android:pathData="M39,28 L71,28 C73.8,28 76,30.2 76,33 L76,75 C76,77.8 73.8,80 71,80 L39,80 C36.2,80 34,77.8 34,75 L34,33 C34,30.2 36.2,28 39,28 Z" />
+    <!-- Gold diamond emblem in center -->
+    <path
+        android:fillColor="#D8A524"
+        android:pathData="M55,41 L66,54 L55,67 L44,54 Z" />
+</vector>

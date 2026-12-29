@@ -35,9 +35,9 @@ jobs:
           gradle-version: "8.7"
           gradle-home-cache-cleanup: true
 
-      - name: Build Debug & Release APKs
+      - name: Run Unit Tests & Build Debug & Release APKs
         working-directory: android
-        run: gradle assembleDebug assembleRelease --no-daemon
+        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon
 
       - name: Upload Debug APK (Installable on Android)
         uses: actions/upload-artifact@v4
