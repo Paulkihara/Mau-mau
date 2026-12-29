@@ -1,0 +1,6 @@
+{
+  "name": "Kenyan Mau Mau",
+  "description": "Kenyan Mau Mau card game with interactive savannah table play and complete native Android Kotlin Jetpack Compose source code.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
