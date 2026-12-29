@@ -30,14 +30,14 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.7"
-          gradle-home-cache-cleanup: true
+          cache-cleanup: on-success
 
       - name: Run Unit Tests & Build Debug & Release APKs
         working-directory: android
-        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon
+        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon --stacktrace
 
       - name: Upload Debug APK (Installable on Android)
         uses: actions/upload-artifact@v6
