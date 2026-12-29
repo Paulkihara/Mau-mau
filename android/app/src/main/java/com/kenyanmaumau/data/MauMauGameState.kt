@@ -543,7 +543,8 @@ class MauMauViewModel : ViewModel() {
             if (counterPenalties.isNotEmpty()) {
                 val chosenRank = counterPenalties
                     .groupBy { it.rank }
-                    .maxByOrNull { it.value.size * 10 + it.key.penaltyValue }!!
+                    .entries
+                    .maxByOrNull { (rank, cards) -> cards.size * 10 + rank.penaltyValue }!!
                     .key
                 val drop = orderBotDrop(hand.filter { it.rank == chosenRank }, hand)
                 applyBotPlay(drop)
@@ -588,15 +589,16 @@ class MauMauViewModel : ViewModel() {
         if (normalPlayable.isNotEmpty()) {
             val preferredRank = normalPlayable
                 .groupBy { it.rank }
-                .maxWithOrNull(compareBy<Map.Entry<Rank, List<Card>>> {
-                    val fullCount = hand.count { c -> c.rank == it.key }
+                .entries
+                .maxByOrNull { (rank, _) ->
+                    val fullCount = hand.count { c -> c.rank == rank }
                     val tacticalBonus = when {
-                        it.key.isPenaltyCard -> 3
-                        it.key == Rank.JACK || it.key == Rank.KING -> 2
+                        rank.isPenaltyCard -> 3
+                        rank == Rank.JACK || rank == Rank.KING -> 2
                         else -> 0
                     }
                     fullCount * 5 + tacticalBonus
-                })!!
+                }!!
                 .key
             val allOfRank = hand.filter { it.rank == preferredRank }
             val orderedDrop = orderBotDrop(allOfRank, hand)

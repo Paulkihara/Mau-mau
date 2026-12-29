@@ -28,6 +28,12 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+            build-tools;36.0.0
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -37,7 +43,7 @@ jobs:
 
       - name: Run Unit Tests & Build Debug & Release APKs
         working-directory: android
-        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon --stacktrace
+        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon --stacktrace --console=plain
 
       - name: Upload Debug APK (Installable on Android)
         uses: actions/upload-artifact@v6
